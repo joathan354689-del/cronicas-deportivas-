@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Crónica – Noticias deportivas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cesped:#0f5b3a;--cesped-oscuro:#093d27;--tiza:#f5f7f4;--tinta:#121a16;
+  --linea:#cbd5cf;--amarillo:#ffd23f;--gris:#5b6a62;
+  --titulos:'Barlow Condensed','Arial Narrow',Impact,sans-serif;
+  --texto:'Source Serif 4',Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--tiza);color:var(--tinta);font-family:var(--texto);font-size:1.05rem;line-height:1.6}
+a{color:inherit;text-decoration:none}
+a:hover h1,a:hover h2,a:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+h1,h2,h3,h4,.nav,.marcador,.meta,.btn,.ficha{font-family:var(--titulos)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+main:focus{outline:none}
+
+/* Marcador */
+.marcador{background:var(--cesped-oscuro);color:var(--tiza);font-size:1.05rem;font-weight:600;letter-spacing:.02em}
+.marcador .wrap{display:flex;gap:28px;overflow-x:auto;padding-top:9px;padding-bottom:9px;scrollbar-width:thin}
+.partido{display:flex;gap:10px;align-items:center;white-space:nowrap}
+.partido b{background:var(--amarillo);color:var(--tinta);padding:0 8px;border-radius:3px;font-weight:800}
+.partido small{opacity:.7;font-weight:600}
+
+/* Cabecera */
+header.top{background:var(--cesped);color:var(--tiza)}
+header.top .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-top:22px;flex-wrap:wrap}
+.logo{font-family:var(--titulos);font-weight:800;font-size:clamp(2.4rem,6vw,4rem);line-height:.95;letter-spacing:-.01em;padding-bottom:14px}
+.logo span{color:var(--amarillo)}
+.fecha{font-family:var(--titulos);font-size:1rem;opacity:.85;padding-bottom:14px;text-transform:capitalize}
+.nav{background:var(--cesped);border-top:1px solid rgba(255,255,255,.18)}
+.nav .wrap{display:flex;gap:6px;overflow-x:auto}
+.nav a{color:var(--tiza);font-size:1.15rem;font-weight:700;padding:11px 14px;border-bottom:4px solid transparent;white-space:nowrap}
+.nav a:hover,.nav a.activo{border-bottom-color:var(--amarillo)}
+
+/* Imágenes */
+.media{position:relative;background:repeating-linear-gradient(135deg,#dfe7e2,#dfe7e2 14px,#d2ddd6 14px,#d2ddd6 28px);overflow:hidden;aspect-ratio:16/10}
+.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.media figcaption{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-size:.8rem;padding:24px 12px 8px;font-style:italic}
+
+main{padding:28px 0 50px}
+.meta{font-size:.98rem;font-weight:600;color:var(--gris);margin-top:10px}
+.meta .seccion{color:var(--cesped);font-weight:800}
+
+/* Portada */
+.portada{display:grid;grid-template-columns:2fr 1fr;gap:28px;padding-bottom:30px;border-bottom:3px solid var(--tinta)}
+.principal h1{font-size:clamp(2.4rem,5.2vw,4.2rem);font-weight:800;line-height:1;margin:14px 0 12px;letter-spacing:-.01em}
+.principal .media{aspect-ratio:16/9}
+.entradilla{font-size:1.2rem;color:var(--gris);max-width:62ch}
+.lateral{display:flex;flex-direction:column;gap:20px}
+.lateral article{padding-bottom:18px;border-bottom:1px solid var(--linea)}
+.lateral article:last-child{border-bottom:0}
+.lateral h3{font-size:1.65rem;line-height:1.05;font-weight:700;margin:10px 0 4px}
+
+/* Cuerpo */
+.cuerpo{display:grid;grid-template-columns:2fr 1fr;gap:34px;margin-top:30px}
+.titulo-bloque{font-size:1.7rem;font-weight:800;border-left:8px solid var(--amarillo);padding-left:10px;margin-bottom:18px;line-height:1}
+.noticias{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 22px}
+.noticias h3{font-size:1.7rem;line-height:1.05;font-weight:700;margin:10px 0 6px}
+.noticias p{font-size:1rem;color:#33403a}
+.vacio{color:var(--gris);padding:20px 0}
+
+/* Crónica / artículo */
+.cronica,.articulo,.pagina{background:#fff;border:1px solid var(--linea);padding:26px}
+.cronica{margin-top:38px}
+.cronica h2,.articulo h1,.pagina h1{font-weight:800;line-height:1;margin-bottom:6px}
+.cronica h2{font-size:2.3rem}
+.articulo h1,.pagina h1{font-size:clamp(2.3rem,5vw,3.6rem)}
+.ficha{display:flex;gap:18px;flex-wrap:wrap;font-weight:600;color:var(--gris);margin:12px 0 18px;padding:10px 0;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+.ficha b{color:var(--tinta)}
+.texto{columns:2 280px;column-gap:32px}
+.texto p{margin-bottom:1em;hyphens:auto}
+.texto p:first-child::first-letter{font-family:var(--titulos);font-weight:800;font-size:3.6rem;float:left;line-height:.8;padding:6px 8px 0 0;color:var(--cesped)}
+.articulo .texto{columns:1;max-width:68ch}
+.articulo .media{margin:18px 0 22px;aspect-ratio:16/9}
+.seguir{display:inline-block;margin-top:6px;font-family:var(--titulos);font-weight:800;font-size:1.2rem;color:var(--cesped);border-bottom:3px solid var(--amarillo)}
+.volver{display:inline-block;font-family:var(--titulos);font-weight:700;color:var(--cesped);margin-bottom:14px;font-size:1.1rem}
+.volver:hover{text-decoration:underline}
+.relacionadas{margin-top:34px}
+
+/* Páginas de información */
+.pagina .contenido{max-width:68ch;margin-top:16px}
+.pagina .contenido p,.pagina .contenido ul{margin-bottom:1em}
+.pagina .contenido ul{padding-left:1.3em}
+.pagina h2{font-size:1.7rem;font-weight:800;margin:22px 0 6px}
+.formulario label{display:block;font-family:var(--titulos);font-weight:700;margin:14px 0 4px;font-size:1.1rem}
+.formulario input,.formulario textarea,.boletin input{width:100%;padding:10px;border:1px solid var(--tinta);font:inherit;background:var(--tiza)}
+.formulario textarea{min-height:130px;resize:vertical}
+.formulario .btn{width:auto;margin-top:16px}
+.confirma{margin-top:12px;padding:10px 12px;background:#e7f1ea;border-left:5px solid var(--cesped);font-family:var(--titulos);font-weight:600;font-size:1.05rem}
+
+/* Barra lateral */
+aside .caja{background:#fff;border:1px solid var(--linea);padding:18px;margin-bottom:24px}
+table{width:100%;border-collapse:collapse;font-family:var(--titulos);font-size:1.05rem;font-weight:600}
+th{text-align:left;color:var(--gris);font-weight:700;border-bottom:2px solid var(--tinta);padding:4px 3px}
+td{padding:6px 3px;border-bottom:1px solid var(--linea)}
+th:not(:nth-child(2)),td:not(:nth-child(2)){text-align:center}
+tr:first-child td{background:#e7f1ea}
+td:last-child{font-weight:800}
+.leidas{list-style:none;counter-reset:n}
+.leidas li{counter-increment:n;display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--linea);font-family:var(--titulos);font-size:1.25rem;font-weight:700;line-height:1.1}
+.leidas li::before{content:counter(n);color:var(--cesped);font-size:1.9rem;font-weight:800;line-height:.9}
+.leidas li:last-child{border-bottom:0}
+.boletin p{font-size:.95rem;margin-bottom:12px}
+.boletin input{margin-bottom:10px}
+.btn{background:var(--cesped);color:#fff;border:0;padding:10px 18px;font-size:1.1rem;font-weight:700;cursor:pointer;width:100%}
+.btn:hover{background:var(--cesped-oscuro)}
+
+footer{background:var(--tinta);color:#c9d3cd;padding:32px 0;font-size:.95rem}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer strong{font-family:var(--titulos);font-size:1.6rem;color:var(--tiza)}
+footer a{text-decoration:underline;text-underline-offset:3px}
+footer a:hover{color:var(--amarillo)}
+
+@media (max-width:860px){
+  .portada,.cuerpo{grid-template-columns:1fr}
+  .noticias{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:no-preference){
+  .principal .media img{transition:transform .5s}
+  .principal a:hover .media img{transform:scale(1.03)}
+}
+</style>
+</head>
+<body>
+
+<!-- MARCADOR: edita o agrega partidos -->
+<div class="marcador" aria-label="Resultados recientes">
+  <div class="wrap">
+    <div class="partido"><small>Final</small> Atlético Norte <b>2 - 1</b> Real Sur</div>
+    <div class="partido"><small>Final</small> Deportivo Este <b>0 - 0</b> Unión Oeste</div>
+    <div class="partido"><small>Final</small> Club Central <b>1 - 4</b> Racing Costa</div>
+    <div class="partido"><small>Final</small> Sporting Valle <b>4 - 2</b> Atlético Puerto</div>
+    <div class="partido"><small>Mañana 18:00</small> Real Sur <b>vs</b> Club Central</div>
+  </div>
+</div>
+
+<header class="top">
+  <div class="wrap">
+    <a href="#/inicio" class="logo">La Crónica<span>.</span></a>
+    <div class="fecha" id="fecha"></div>
+  </div>
+  <nav class="nav" aria-label="Secciones">
+    <div class="wrap" id="nav"></div>
+  </nav>
+</header>
+
+<main class="wrap" id="contenido" tabindex="-1"></main>
+
+<footer>
+  <div class="wrap">
+    <div><strong>La Crónica.</strong><br>Noticias y crónicas deportivas.</div>
+    <div>
+      <a href="#/pagina/contacto">Contacto</a> ·
+      <a href="#/pagina/publicidad">Publicidad</a> ·
+      <a href="#/pagina/aviso-legal">Aviso legal</a><br>
+      © <span id="anio"></span> La Crónica. Todos los derechos reservados.
+    </div>
+  </div>
+</footer>
+
+<script>
+/* =====================================================
+   CONTENIDO — edita aquí tus noticias.
+   Cada noticia: id, sec (sección), titulo, resumen, autor, hora, texto (párrafos)
+   Imagen: por defecto busca img/<id>.jpg ; o escribe tu ruta en "img".
+   Opcional: pie (pie de foto), ficha (datos del partido), cronica:true (sale como crónica en portada)
+   ===================================================== */
+const SECCIONES = {
+  futbol:'Fútbol', beisbol:'Béisbol', baloncesto:'Baloncesto',
+  tenis:'Tenis', motor:'Motor', opinion:'Opinión'
+};
+
+const NOTICIAS = [
+  { id:'remonta', sec:'futbol', cronica:true,
+    titulo:'Atlético Norte remonta en el último minuto y se queda con el clásico',
+    resumen:'Dos goles en los últimos diez minutos dieron vuelta un partido que parecía perdido y mantienen al equipo en la cima de la tabla.',
+    autor:'Nombre Apellido', hora:'Hace 2 horas', pie:'Pie de foto: describe la imagen y da el crédito.',
+    ficha:{ Resultado:'Atlético Norte 2 - 1 Real Sur', Goles:"34' Mateo Rivas (RS), 82' Andrés Molina (AN), 90+2' Tomás Paredes (AN)", Estadio:'Estadio Central' },
+    texto:[
+      'El Estadio Central llegó lleno a una cita que se esperaba desde el inicio del campeonato. Atlético Norte, líder de la tabla, recibía a Real Sur, el tercero, en un clásico que valía algo más que tres puntos: quien ganara se quedaba con el pulso de la parte alta de la clasificación.',
+      'El primer tiempo fue de golpes y pocas ideas claras. Real Sur salió mejor parado, cerró los espacios en el medio y esperó su momento. Lo encontró al minuto 34, cuando Mateo Rivas recibió de espaldas en la frontal, se giró y definió con un remate cruzado que no dejó opciones al portero local. El Norte se fue al descanso sin haber probado al arquero rival.',
+      'En el segundo tiempo el técnico local movió el banco, adelantó las líneas y volcó el partido hacia el área contraria. Durante largos minutos el empate pareció cuestión de tiempo, pero Real Sur defendía con orden y salía rápido al contragolpe. Cuando el reloj pasó el minuto 75, los visitantes ya miraban el final con confianza.',
+      'La reacción llegó cuando menos se esperaba. Al minuto 82, Andrés Molina aprovechó un rebote dentro del área y empató con un derechazo a quemarropa. El estadio, que había pasado media hora en silencio, se vino abajo. Real Sur intentó cerrarse, pero ya no encontró la salida: el Norte tenía el partido cuesta abajo.',
+      'En el tiempo añadido, al minuto 90+2, Tomás Paredes cabeceó un centro desde la izquierda y selló la remontada ante la mirada incrédula de los visitantes. Con este resultado Atlético Norte llega a 33 puntos y mantiene tres de ventaja sobre Racing Costa, su perseguidor. Real Sur, que se queda con 27, vuelve a competir mañana ante Club Central, mientras el Norte ya piensa en la semifinal.'
+    ]},
+  { id:'confirma', sec:'futbol',
+    titulo:'El entrenador confirma el equipo para la semifinal',
+    resumen:'Habrá dos cambios respecto al último partido y el capitán llega recuperado.',
+    autor:'Nombre Apellido', hora:'Hace 3 horas',
+    texto:[
+      'El entrenador Ricardo Salas confirmó la lista de convocados de Atlético Norte para la semifinal de copa tras el último entrenamiento antes del partido. El equipo mantendrá el esquema que le dio resultado en el clásico, pero con dos modificaciones respecto al once que venció a Real Sur.',
+      'La principal novedad es el regreso del capitán Esteban Rojas, que se perdió los dos últimos encuentros por una sobrecarga muscular y esta semana completó los entrenamientos con normalidad. Su vuelta devuelve jerarquía a la línea defensiva, que había sufrido en su ausencia. El otro cambio será en el ataque, donde Julián Ferrer entra en lugar de un compañero que quedó en el banco por precaución.',
+      'Salas pidió prudencia al hablar de la eliminatoria: "Es un partido de noventa minutos en el que no hay margen de error, y lo vamos a preparar como si fuera una final". También destacó el estado de ánimo del grupo después de la remontada en el clásico.',
+      'La semifinal será un examen distinto al de la liga. Atlético Norte se juega la posibilidad de meterse en la final y de sumar un título a una temporada en la que ya lidera el campeonato. El equipo contará con la plantilla casi completa y hará un último entrenamiento antes del pitazo inicial.'
+    ]},
+  { id:'lanzador', sec:'beisbol',
+    titulo:'Lanzador estrella regresa tras dos meses lesionado',
+    resumen:'Volverá a abrir en la próxima serie con un límite de lanzamientos.',
+    autor:'Nombre Apellido', hora:'Hace 5 horas',
+    texto:[
+      'Tras dos meses de rehabilitación, el lanzador estrella de los Tigres, Rafael Domínguez, recibió el alta médica y volverá a subir al montículo en la próxima serie. El derecho se había lesionado el codo en un juego de mitad de temporada y desde entonces se perdió una decena de aperturas.',
+      'El cuerpo técnico fue claro: el regreso será gradual. Domínguez tendrá un límite de unos 70 lanzamientos en su primera salida y su rendimiento se evaluará después de cada apertura. Durante la rehabilitación completó varias sesiones de bullpen y un juego simulado en el que mostró buen control y una velocidad cercana a la habitual.',
+      'Su vuelta llega en buen momento para los Tigres, que cerraron su última serie con una victoria dramática y necesitan reforzar la rotación para el tramo final de la temporada. Los jóvenes que lo reemplazaron cumplieron, pero la experiencia de su as es difícil de sustituir.',
+      'La próxima serie comenzará con Domínguez como abridor del primer juego. Si todo marcha según lo previsto, el cuerpo técnico aumentará su carga de trabajo en las siguientes salidas hasta devolverlo a su ritmo normal.'
+    ]},
+  { id:'racin', sec:'futbol',
+    titulo:'Racing Costa golea y se acerca a los puestos de arriba',
+    resumen:'Triunfo contundente como visitante que lo deja a tres puntos del líder.',
+    autor:'Nombre Apellido', hora:'Hace 6 horas',
+    texto:[
+      'Racing Costa firmó una de sus mejores actuaciones de la temporada al golear 4-1 a Club Central como visitante, un resultado que lo deja a tres puntos de Atlético Norte, el líder del campeonato.',
+      'El equipo visitante tomó el control desde el pitazo inicial con una presión alta que ahogó la salida del local. Abrió el marcador en los primeros veinte minutos y amplió antes del descanso, aprovechando los espacios que dejaba la defensa de Club Central en cada transición.',
+      'En la segunda parte, Club Central logró descontar y generó algunas ocasiones, pero Racing Costa respondió con calma. Al minuto 67 ya ganaba 3-1 y, sobre el final, selló el cuarto gol para cerrar el encuentro con un 4-1 definitivo.',
+      'Con esta victoria Racing Costa suma 30 puntos y es segundo en la tabla, a tres del líder. El calendario le ofrece una oportunidad para mantener la persecución: cualquier tropiezo de Atlético Norte puede devolverlo a la pelea por el primer puesto.'
+    ]},
+  { id:'licey', sec:'beisbol',
+    titulo:'Los Tigres cierran la serie con un cuadrangular decisivo',
+    resumen:'Un batazo en la octava entrada dio la victoria y la serie completa.',
+    autor:'Nombre Apellido', hora:'Hace 7 horas',
+    texto:[
+      'Los Tigres se quedaron con la serie al ganar el tercer y último juego gracias a un cuadrangular en la octava entrada, un batazo que rompió un empate que parecía encaminarse a entradas extra.',
+      'El juego estuvo igualado desde el principio. Los abridores dominaron durante buena parte del encuentro y las carreras llegaron tarde, de modo que el marcador llegó empatado 3-3 a la octava entrada con toda la tensión del mundo en las gradas.',
+      'Con un compañero en base y un out, Héctor Villalba, el bateador designado, se paró frente al relevista rival y esperó un slider que no se quedó en la zona baja. Lo conectó con fuerza hacia el jardín izquierdo y la pelota pasó por encima de la cerca para poner el 5-3. El cerrador apagó la novena sin sobresaltos y selló la serie.',
+      'Después del juego, Villalba restó importancia a su protagonismo y destacó el trabajo del grupo: "Aquí ganamos todos, yo solo tuve la suerte de conectarla bien". Los Tigres llegan así con ánimo alto al regreso de su lanzador estrella, que volverá a abrir en la próxima serie.'
+    ]},
+  { id:'promesa', sec:'tenis',
+    titulo:'Joven promesa del tenis gana su primer título profesional',
+    resumen:'Se impuso en tres sets en una final de más de dos horas y media.',
+    autor:'Nombre Apellido', hora:'Ayer',
+    texto:[
+      'El joven tenista Nicolás Barrera, de 19 años, conquistó el primer título profesional de su carrera al ganar la final del torneo en tres sets, con parciales de 6-4, 3-6 y 7-5, tras más de dos horas y media de juego. Fue una final de contrastes: dominó el primer set, sufrió en el segundo y encontró el temple para cerrar en el tercero.',
+      'Barrera comenzó con un ritmo muy alto, apoyado en su derecha, y rompió el servicio de su rival en el momento justo para llevarse el primer parcial. En el segundo set, la experiencia del otro finalista, que ajustó sus tiros y subió su porcentaje de primeros servicios, equilibró la final.',
+      'El tercero fue una batalla de nervios. Barrera salvó dos puntos de quiebre cuando el set estaba 5-5 y, en el game siguiente, logró la ruptura decisiva con un passing de revés. Cerró con su saque y celebró dejándose caer sobre la pista.',
+      'El camino al título incluyó victorias sobre rivales mejor clasificados que él y lo ha convertido en uno de los nombres de la temporada. "Lo había soñado desde niño, pero no pensaba que sería tan pronto", dijo al recibir el trofeo. Su próximo reto ya está a la vista: esta semana disputa otra final, ante un rival muy experimentado.'
+    ]},
+  { id:'balon', sec:'baloncesto',
+    titulo:'Triunfo ajustado en el cierre de la jornada de baloncesto',
+    resumen:'Un triple sobre la bocina decidió el partido más igualado de la fecha.',
+    autor:'Nombre Apellido', hora:'Ayer',
+    texto:[
+      'Los Halcones vencieron 87-86 a los Titanes en el cierre de la jornada, en el partido más igualado de la fecha, gracias a un triple de Gabriel Montero sobre la bocina que desató la locura en el pabellón.',
+      'El encuentro cambió de dueño en varias ocasiones. Los Titanes comenzaron mejor y llegaron a tener diez puntos de ventaja en el segundo cuarto, pero los Halcones recortaron con una defensa intensa y velocidad en el contraataque. A falta de un minuto estaban igualados a 84.',
+      'Los Titanes anotaron y se pusieron 86-84 a seis segundos del final. El entrenador local pidió tiempo muerto y diseñó una jugada por el lado débil: Montero recibió tras un bloqueo, se levantó desde la esquina y encestó el triple ganador un instante antes de que sonara la sirena.',
+      'Montero terminó con 24 puntos y fue el máximo anotador del partido. Con la victoria, los Halcones quedan segundos en la tabla, a un partido del líder, y llegan con confianza a la segunda vuelta del campeonato.'
+    ]},
+  { id:'baloncesto', sec:'baloncesto',
+    titulo:'El equipo local presenta a su nuevo base',
+    resumen:'Llega con la misión de ordenar el ataque en la segunda vuelta.',
+    autor:'Nombre Apellido', hora:'Ayer',
+    texto:[
+      'Los Halcones presentaron oficialmente a Sebastián Lozano, su nuevo base, en un acto en el pabellón con la presencia de directivos, cuerpo técnico y varios aficionados. El jugador, de 27 años, firmó contrato hasta el final de la temporada con opción de renovación.',
+      'Lozano llega procedente de otra liga, donde fue uno de los jugadores con más asistencias por partido. Se destaca por su visión de juego, su capacidad para controlar el ritmo y un tiro de media distancia fiable, cualidades que el equipo busca para ordenar el ataque en la segunda vuelta.',
+      'El entrenador explicó que el fichaje responde a una necesidad concreta: el equipo tenía mucho talento anotador, pero le faltaba un director de juego que repartiera los balones y bajara las revoluciones en los momentos de presión. "Sebastián nos da equilibrio", afirmó.',
+      'En sus primeras palabras como halcón, Lozano dijo estar muy ilusionado con el reto: "Vengo a sumar, a ayudar a mis compañeros y a pelear por el título". Podría debutar en el próximo partido, siempre que superen las últimas pruebas físicas.'
+    ]},
+  { id:'tenis', sec:'tenis',
+    titulo:'Se define la final del torneo con un duelo generacional',
+    resumen:'El veterano y la revelación del año se enfrentan el domingo.',
+    autor:'Nombre Apellido', hora:'Ayer',
+    texto:[
+      'La final del torneo enfrentará el domingo a dos generaciones del tenis: Martín Salvatierra, de 36 años y ganador de varios títulos, y Nicolás Barrera, de 19, la gran revelación de la temporada. Ambos aseguraron su lugar tras ganar sus semifinales en sets corridos.',
+      'Salvatierra se impuso en su semifinal con un tenis de mucha precisión, apoyado en un saque muy sólido y en un revés a una mano que desarma a sus rivales. Barrera, por su parte, ganó con la potencia de su derecha y una gran movilidad, mostrando que ya no es solo una promesa.',
+      'El historial entre ambos está igualado: se han enfrentado en dos ocasiones y cada uno ganó una. El último duelo, a comienzos de año, se definió en un tercer set muy disputado, lo que anticipa otra final cerrada.',
+      'La final se jugará el domingo en la pista central, en horario de tarde. Podrá seguirse en directo por los canales deportivos habituales y, poco después de que termine, aquí estará el resumen con las claves del partido.'
+    ]},
+  { id:'motor', sec:'motor',
+    titulo:'Victoria de principio a fin en el Gran Premio',
+    resumen:'El piloto del equipo verde dominó la carrera y amplía su ventaja en el campeonato.',
+    autor:'Nombre Apellido', hora:'Hace 2 días',
+    texto:[
+      'Álvaro Quintero, del equipo verde, ganó el Gran Premio de principio a fin: salió desde la pole, se mantuvo líder durante las 60 vueltas y cruzó la meta con casi cuatro segundos de ventaja sobre su perseguidor.',
+      'La carrera se definió en la salida y en las paradas. Quintero superó con limpieza la primera curva, abrió una brecha de dos segundos en las primeras vueltas y la administró con cuidado. Su equipo optó por una estrategia de una sola parada, mientras que Stefan Brandt, segundo, eligió dos paradas y no logró cerrar la distancia con los neumáticos nuevos.',
+      'Con esta victoria, Quintero lidera el campeonato con 24 puntos de ventaja sobre Brandt, cuando faltan tres carreras por disputarse. El equipo verde también encabeza la clasificación de constructores y llega a la recta final del año en su mejor momento.'
+    ]},
+  { id:'lluvia', sec:'motor',
+    titulo:'La lluvia desordena la clasificación y deja una parrilla inesperada',
+    resumen:'Los favoritos partirán desde media parrilla en la próxima carrera.',
+    autor:'Nombre Apellido', hora:'Hace 2 días',
+    texto:[
+      'Una tormenta cayó sobre el circuito a mitad de la clasificación y cambió por completo el orden de salida de la próxima carrera. Con la pista mojada y la visibilidad reducida, muchos pilotos no lograron mejorar sus tiempos y los favoritos se quedaron fuera de las primeras filas.',
+      'La pole fue para el joven Iker Salgado, quien aprovechó una ventana de pista menos húmeda en los últimos minutos para firmar la mejor vuelta. Es la primera vez que parte desde la posición de honor en su carrera. Álvaro Quintero, líder del campeonato, saldrá noveno, y Stefan Brandt, su principal rival, undécimo.',
+      'La sesión estuvo detenida durante unos veinte minutos por la intensidad de la lluvia, y varios equipos se arriesgaron a salir con neumáticos intermedios en un momento en que otros esperaban. Esa decisión marcó la diferencia en la tabla de tiempos.',
+      'Para la carrera, el pronóstico anuncia chubascos aislados por la mañana y mejoría por la tarde, con una pista que se irá secando. Se espera una prueba con muchos adelantamientos y estrategias distintas, y los pilotos de mitad de parrilla tienen una oportunidad inesperada.'
+    ]},
+  { id:'arbitraje', sec:'opinion',
+    titulo:'Opinión: la tecnología arbitral no puede seguir sin explicaciones',
+    resumen:'Pedir transparencia no es pedir menos tecnología, es pedir confianza.',
+    autor:'Nombre Apellido', hora:'Hace 3 días',
+    texto:[
+      'La tecnología arbitral llegó al fútbol con una promesa clara: corregir los errores graves y hacer el juego más justo. Y en muchos aspectos lo ha conseguido. El problema ya no es la herramienta, sino la forma en que se usa y se comunica. Cuando una decisión cambia el resultado de un partido, la afición merece saber por qué.',
+      'Hoy, lo habitual es que un gol sea anulado o un penal concedido tras una revisión de la que el estadio no entiende nada. Pasan varios minutos de silencio, aparece una línea en la pantalla, o ni siquiera eso, y el árbitro señala el centro del campo. Jugadores, entrenadores y aficionados se quedan con la misma pregunta: ¿qué vio el árbitro que nosotros no vimos?',
+      'Pedir transparencia no es pedir menos tecnología, sino más confianza. Hay medidas sencillas que ayudarían: que el árbitro explique su decisión por la megafonía del estadio, que se publique el audio de las revisiones importantes después del partido y que los protocolos sobre qué se puede revisar y qué no sean claros y estables durante toda la temporada.',
+      'Un arbitraje que se explica es un arbitraje que se respeta. La tecnología no debería ser una caja negra, sino una herramienta al servicio del juego y de quienes lo disfrutan. Si queremos que el VAR deje de ser el protagonista de las polémicas, hay que empezar por darle voz al árbitro.'
+    ]},
+  { id:'cantera', sec:'opinion',
+    titulo:'Opinión: apostar por la cantera también es ganar',
+    resumen:'Los resultados inmediatos no deberían ser la única vara para medir a un club.',
+    autor:'Nombre Apellido', hora:'Hace 4 días',
+    texto:[
+      'En el fútbol actual manda la presión por ganar. Un mal inicio de torneo basta para que un entrenador sea cuestionado y un proyecto quede en duda. En ese contexto, apostar por jugadores formados en casa parece un lujo. Sin embargo, la cantera es una de las inversiones más inteligentes que puede hacer un club, y no solo desde el punto de vista económico.',
+      'La primera ventaja es la identidad. Un jugador que creció en el club conoce su historia, su estilo y su afición. No necesita adaptarse: ya pertenece. Cuando juega, la grada lo siente suyo y el vestuario lo respeta. Esa conexión es difícil de comprar en el mercado de fichajes, por mucho dinero que se pague.',
+      'La segunda es el equilibrio financiero. Formar jugadores cuesta, pero fichar cuesta mucho más. Un club que promueve a sus juveniles ahorra en traspasos y sueldos, y cuando alguno destaca puede venderlo en condiciones muy favorables, recursos que se reinvierten en el propio proyecto. Todo esto exige algo que el fútbol rara vez concede: paciencia.',
+      'Por eso no deberíamos medir a un club solo por su posición en la tabla. También cuentan cuántos minutos juegan sus jóvenes, cuántos llegan al primer equipo y cuántos se consolidan. Un título es importante, pero un club que forma jugadores y los ve crecer construye algo que dura más que cualquier temporada. Apostar por la cantera también es ganar.'
+    ]}
+];
+
+const MAS_LEIDAS = ['remonta','licey','motor','arbitraje'];
+
+const TABLA = [
+  ['Atlético Norte',14,'+18',33],['Racing Costa',14,'+12',30],['Real Sur',14,'+7',27],
+  ['Club Central',14,'+2',22],['Sporting Valle',14,'0',20]
+];
+
+const PAGINAS = {
+  contacto:{ titulo:'Contacto', form:true,
+    html:'<p>¿Tienes una noticia, una corrección o una sugerencia? Escríbenos con el formulario y te responderemos lo antes posible.</p><p>Correo de la redacción: <strong>redaccion@tudominio.com</strong></p>' },
+  publicidad:{ titulo:'Publicidad',
+    html:'<p>Llega a una audiencia apasionada por el deporte. Ofrecemos varios formatos para marcas y negocios.</p><h2>Formatos</h2><ul><li>Banner en portada</li><li>Contenido patrocinado</li><li>Patrocinio de secciones</li></ul><p>Para recibir la tarifa escríbenos a <strong>publicidad@tudominio.com</strong>.</p>' },
+  'aviso-legal':{ titulo:'Aviso legal',
+    html:'<p>La Crónica es un medio digital de información deportiva. El acceso y uso de este sitio implica la aceptación de las condiciones descritas en esta página.</p><h2>Propiedad intelectual</h2><p>Los textos e imágenes pertenecen a sus autores. Queda prohibida su reproducción sin autorización.</p><h2>Responsabilidad</h2><p>Nos esforzamos por publicar información veraz y actualizada, pero los datos pueden cambiar o contener errores. Las opiniones firmadas son responsabilidad de sus autores y no reflejan necesariamente la postura del medio.</p><h2>Privacidad</h2><p>Los datos que nos envíes solo se usarán para responder tus mensajes.</p>' }
+};
+
+/* =====================================================
+   CÓDIGO — normalmente no necesitas tocar esto
+   ===================================================== */
+const $ = s => document.querySelector(s);
+const porId = id => NOTICIAS.find(n => n.id === id);
+const imgSrc = n => n.img || ('img/' + n.id + '.jpg');
+const media = (n, pie) => `<figure class="media"><img src="${imgSrc(n)}" alt="${n.titulo.replace(/"/g,'&quot;')}" onerror="this.remove()">${pie && n.pie ? `<figcaption>${n.pie}</figcaption>` : ''}</figure>`;
+const meta = n => `<p class="meta"><span class="seccion">${SECCIONES[n.sec]}</span> · ${n.autor ? 'Por ' + n.autor + ' · ' : ''}${n.hora}</p>`;
+
+const tarjeta = n => `<article><a href="#/articulo/${n.id}">${media(n)}<h3>${n.titulo}</h3></a><p>${n.resumen}</p>${meta(n)}</article>`;
+
+function lateral(){
+  const filas = TABLA.map((f,i)=>`<tr><td>${i+1}</td><td>${f[0]}</td><td>${f[1]}</td><td>${f[2]}</td><td>${f[3]}</td></tr>`).join('');
+  const leidas = MAS_LEIDAS.map(porId).filter(Boolean).map(n=>`<li><a href="#/articulo/${n.id}">${n.titulo}</a></li>`).join('');
+  return `<aside>
+    <div class="caja"><h2 class="titulo-bloque">Tabla de posiciones</h2>
+      <table><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>DG</th><th>Pts</th></tr></thead><tbody>${filas}</tbody></table></div>
+    <div class="caja"><h2 class="titulo-bloque">Lo más leído</h2><ol class="leidas">${leidas}</ol></div>
+    <div class="caja boletin"><h2 class="titulo-bloque">Boletín diario</h2>
+      <p>Recibe el resumen del día en tu correo.</p>
+      <input type="email" id="mail-boletin" placeholder="tu@correo.com" aria-label="Correo electrónico">
+      <button class="btn" type="button" id="btn-boletin">Suscribirme</button>
+      <div id="msg-boletin" role="status"></div></div>
+  </aside>`;
+}
+
+function vistaInicio(){
+  const [p, l1, l2] = [NOTICIAS[0], NOTICIAS[1], NOTICIAS[2]];
+  const ultimas = NOTICIAS.slice(3, 7);
+  const cron = NOTICIAS.find(n => n.cronica);
+  const fichaHtml = cron.ficha ? `<div class="ficha">${Object.entries(cron.ficha).map(([k,v])=>`<span><b>${k}:</b> ${v}</span>`).join('')}</div>` : '';
+  document.title = 'La Crónica – Noticias deportivas';
+  return `
+  <section class="portada">
+    <article class="principal">
+      <a href="#/articulo/${p.id}">${media(p,true)}<h1>${p.titulo}</h1></a>
+      <p class="entradilla">${p.resumen}</p>${meta(p)}
+    </article>
+    <div class="lateral">
+      ${[l1,l2].map(n=>`<article><a href="#/articulo/${n.id}">${media(n)}<h3>${n.titulo}</h3></a>${meta(n)}</article>`).join('')}
+    </div>
+  </section>
+  <div class="cuerpo">
+    <div>
+      <h2 class="titulo-bloque">Últimas noticias</h2>
+      <div class="noticias">${ultimas.map(tarjeta).join('')}</div>
+      <article class="cronica">
+        <h2>Crónica del día</h2>
+        ${meta(cron)}${fichaHtml}
+        <div class="texto">${cron.texto.slice(0,2).map(t=>`<p>${t}</p>`).join('')}</div>
+        <a class="seguir" href="#/articulo/${cron.id}">Seguir leyendo la crónica</a>
+      </article>
+    </div>
+    ${lateral()}
+  </div>`;
+}
+
+function vistaSeccion(key){
+  if(!SECCIONES[key]) return vista404();
+  const lista = NOTICIAS.filter(n => n.sec === key);
+  document.title = SECCIONES[key] + ' – La Crónica';
+  return `
+  <h1 class="titulo-bloque" style="font-size:2.6rem">${SECCIONES[key]}</h1>
+  <div class="cuerpo" style="margin-top:20px">
+    <div>${lista.length ? `<div class="noticias">${lista.map(tarjeta).join('')}</div>` : '<p class="vacio">Todavía no hay noticias en esta sección.</p>'}</div>
+    ${lateral()}
+  </div>`;
+}
+
+function vistaArticulo(id){
+  const n = porId(id);
+  if(!n) return vista404();
+  document.title = n.titulo + ' – La Crónica';
+  const fichaHtml = n.ficha ? `<div class="ficha">${Object.entries(n.ficha).map(([k,v])=>`<span><b>${k}:</b> ${v}</span>`).join('')}</div>` : '';
+  const rel = NOTICIAS.filter(x => x.sec === n.sec && x.id !== n.id).slice(0,2);
+  return `
+  <div class="cuerpo" style="margin-top:0">
+    <div>
+      <a class="volver" href="#/seccion/${n.sec}">← Volver a ${SECCIONES[n.sec]}</a>
+      <article class="articulo">
+        <h1>${n.titulo}</h1>
+        ${meta(n)}
+        <p class="entradilla" style="margin-top:12px">${n.resumen}</p>
+        ${media(n,true)}
+        ${fichaHtml}
+        <div class="texto">${n.texto.map(t=>`<p>${t}</p>`).join('')}</div>
+      </article>
+      ${rel.length ? `<section class="relacionadas"><h2 class="titulo-bloque">Más de ${SECCIONES[n.sec]}</h2><div class="noticias">${rel.map(tarjeta).join('')}</div></section>` : ''}
+    </div>
+    ${lateral()}
+  </div>`;
+}
+
+function vistaPagina(key){
+  const p = PAGINAS[key];
+  if(!p) return vista404();
+  document.title = p.titulo + ' – La Crónica';
+  const form = p.form ? `
+    <form class="formulario" id="form-contacto" novalidate>
+      <label for="c-nombre">Nombre</label><input id="c-nombre" required>
+      <label for="c-mail">Correo</label><input id="c-mail" type="email" required>
+      <label for="c-msg">Mensaje</label><textarea id="c-msg" required></textarea>
+      <button class="btn" type="submit">Enviar mensaje</button>
+      <div id="msg-contacto" role="status"></div>
+    </form>` : '';
+  return `<article class="pagina"><h1>${p.titulo}</h1><div class="contenido">${p.html}${form}</div></article>`;
+}
+
+function vista404(){
+  document.title = 'No encontrado – La Crónica';
+  return `<article class="pagina"><h1>No encontramos esa página</h1><div class="contenido"><p>El enlace no existe o fue movido.</p><p><a class="seguir" href="#/inicio">Volver a la portada</a></p></div></article>`;
+}
+
+function pintarNav(activa){
+  $('#nav').innerHTML =
+    `<a href="#/inicio" class="${activa==='inicio'?'activo':''}">Portada</a>` +
+    Object.entries(SECCIONES).map(([k,v])=>`<a href="#/seccion/${k}" class="${activa===k?'activo':''}">${v}</a>`).join('');
+}
+
+function enrutar(){
+  const [a,b] = (location.hash.replace(/^#\/?/,'') || 'inicio').split('/');
+  let html, activa = '';
+  if(a==='inicio'){ html = vistaInicio(); activa='inicio'; }
+  else if(a==='seccion'){ html = vistaSeccion(b); activa=b; }
+  else if(a==='articulo'){ html = vistaArticulo(b); const n=porId(b); activa = n ? n.sec : ''; }
+  else if(a==='pagina'){ html = vistaPagina(b); }
+  else { html = vista404(); }
+  $('#contenido').innerHTML = html;
+  pintarNav(activa);
+  conectarFormularios();
+  window.scrollTo(0,0);
+}
+
+function conectarFormularios(){
+  const bb = $('#btn-boletin');
+  if(bb) bb.addEventListener('click', () => {
+    const m = $('#mail-boletin').value.trim();
+    const ok = /^\S+@\S+\.\S+$/.test(m);
+    $('#msg-boletin').innerHTML = `<div class="confirma">${ok ? '¡Listo! Te suscribiste al boletín.' : 'Escribe un correo válido.'}</div>`;
+    if(ok) $('#mail-boletin').value = '';
+  });
+  const fc = $('#form-contacto');
+  if(fc) fc.addEventListener('submit', e => {
+    e.preventDefault();
+    const ok = $('#c-nombre').value.trim() && /^\S+@\S+\.\S+$/.test($('#c-mail').value.trim()) && $('#c-msg').value.trim();
+    $('#msg-contacto').innerHTML = `<div class="confirma">${ok ? 'Mensaje recibido. Gracias por escribirnos.' : 'Completa todos los campos con un correo válido.'}</div>`;
+    if(ok) fc.reset();
+  });
+}
+
+const hoy = new Date();
+$('#fecha').textContent = hoy.toLocaleDateString('es', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+$('#anio').textContent = hoy.getFullYear();
+window.addEventListener('hashchange', enrutar);
+enrutar();
+</script>
+</body>
+</html>
